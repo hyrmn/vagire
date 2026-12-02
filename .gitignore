@@ -4,6 +4,7 @@
 *.dll
 *.so
 *.dylib
+/vagire
 
 # Test binary, built with `go test -c`
 *.test
