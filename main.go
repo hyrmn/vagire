@@ -2,8 +2,10 @@ package main
 
 import (
 	"bufio"
+	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"log"
 	"net"
 	"os"
@@ -28,20 +30,33 @@ func main() {
 
 	fmt.Println("Connected. Type in text. Hit <enter> to send. ctrl+c to exit.")
 	reader := bufio.NewReader(os.Stdin)
+	connReader := bufio.NewReader(conn)
 
 	for {
 		// Read in a line from stdin
 		line, err := reader.ReadBytes('\n')
-
-		// send it to the echo server
-		_, err = conn.Write(line)
-
-		// read in the line of response from the echo server
-		response, err := bufio.NewReader(conn).ReadString('\n')
-		if err != nil {
+		if err != nil && !errors.Is(err, io.EOF) {
 			log.Fatal(err)
 		}
 
-		fmt.Printf("> %v", response)
+		if len(line) > 0 {
+			// send it to the echo server
+			if _, err := conn.Write(line); err != nil {
+				log.Fatal(err)
+			}
+
+			// read in the line of response from the echo server
+			response, err := connReader.ReadString('\n')
+			if err != nil {
+				log.Fatal(err)
+			}
+
+			fmt.Printf("> %v", response)
+		}
+
+		// Exit cleanly when stdin is closed (e.g. piped input is done)
+		if errors.Is(err, io.EOF) {
+			return
+		}
 	}
 }
