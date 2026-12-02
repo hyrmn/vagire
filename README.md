@@ -51,4 +51,4 @@ make check     # fmt + vet + test
 
 ## License
 
-[MIT](LICENSE)
+[The Unlicense](https://unlicense.org) — public domain. See [LICENSE](LICENSE).
